@@ -107,6 +107,15 @@
       background: #eef5ff;
       border-color: #8ab4d8;
     }
+    .recent-chip.is-active,
+    .recent-chip.is-active:hover {
+      background: #0056b3;
+      color: #fff;
+      border-color: #0056b3;
+    }
+    .recent-chip.is-active .recent-dot {
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+    }
     .recent-dot {
       width: 8px;
       height: 8px;
@@ -1501,11 +1510,13 @@
       region: item.region || '',
       gmbRouteId: item.gmbRouteId ?? null
     };
-    const list = loadRecentList().filter(x => x.key !== entry.key);
-    list.unshift(entry);
-    try {
-      localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
-    } catch (e) {}
+    const list = loadRecentList();
+    if (!list.some(x => x.key === entry.key)) {
+      list.unshift(entry);
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, MAX_RECENT)));
+      } catch (e) {}
+    }
     renderRecentBar();
   }
 
@@ -1540,10 +1551,13 @@
     lbl.className = 'recent-label';
     lbl.textContent = '最近：';
     recentBar.appendChild(lbl);
+    const activeKey = selectedRoute ? routeKeyOf(selectedRoute) : '';
     list.forEach(entry => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'recent-chip';
+      const isActive = !!activeKey && entry.key === activeKey;
+      btn.className = 'recent-chip' + (isActive ? ' is-active' : '');
+      if (isActive) btn.setAttribute('aria-current', 'true');
       const dot = document.createElement('span');
       dot.className = 'recent-dot';
       dot.style.backgroundColor = ACCENT_COLOR[entry.type] || '#666';
