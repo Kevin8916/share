@@ -2429,6 +2429,7 @@
       return String(a.variant.route_id).localeCompare(String(b.variant.route_id), undefined, { numeric: true });
     });
 
+    const gmbCoordTargets = [];
     for (const job of gmbJobs) {
       const variant = job.variant;
       const dir = job.dir;
@@ -2456,7 +2457,6 @@
         }
 
         const stopListEl = card.querySelector('.stop-list');
-        const gmbCoordTargets = [];
         stops.forEach((stop) => {
           const stopItemId = 'gmb-stop-' + variant.route_id + '-' + dir.route_seq + '-' + stop.stop_seq;
           let stopItem = document.getElementById(stopItemId);
@@ -2492,18 +2492,19 @@
             updateStopEta(stopItem, [], { error: true });
           }
         });
-        if (gmbCoordTargets.length) {
-          await mapPool(gmbCoordTargets, 6, async ({ gmbStopId, stop, stopItem }) => {
-            if (token !== activeRequestToken) return;
-            const coord = await getGmbStopCoord(gmbStopId);
-            if (token !== activeRequestToken || !coord) return;
-            setStopName(stopItem, stop.stop_seq, stop.name_tc || '未知車站', coord);
-          });
-        }
       } catch (e) {
         if (isAbortError(e)) throw e;
         console.error('GMB route-stop error', e);
       }
+    }
+
+    if (token === activeRequestToken && gmbCoordTargets.length) {
+      await mapPool(gmbCoordTargets, 6, async ({ gmbStopId, stop, stopItem }) => {
+        if (token !== activeRequestToken) return;
+        const coord = await getGmbStopCoord(gmbStopId);
+        if (token !== activeRequestToken || !coord) return;
+        setStopName(stopItem, stop.stop_seq, stop.name_tc || '未知車站', coord);
+      });
     }
 
     if (token === activeRequestToken && !resultsContainer.querySelector('.dir-card')) {
