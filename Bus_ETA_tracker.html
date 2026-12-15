@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>香港巴士與小巴實時 ETA 查詢平台 (v16.3)</title>
+  <title>香港巴士與小巴實時 ETA 查詢平台 (v16.4)</title>
   <style>
     :root {
       --primary-color: #0056b3;
@@ -483,7 +483,7 @@
 <body>
 
 <div class="container">
-  <h1>🚍 香港巴士 / 小巴 ETA 實時到站查詢 <span class="app-version">(v16.3)</span></h1>
+  <h1>🚍 香港巴士 / 小巴 ETA 實時到站查詢 <span class="app-version">(v16.4)</span></h1>
 
   <div class="search-box">
     <input type="text" id="routeInput" placeholder="輸入路線編號或地點 (例: 5B, 116, K12, 屯門, 機場)..." autocomplete="off">
@@ -1346,38 +1346,17 @@
     return { lat: la, lng: lo };
   }
 
-  function isIOSDevice() {
-    const ua = navigator.userAgent || '';
-    if (/iPhone|iPad|iPod/i.test(ua)) return true;
-    if (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) return true;
-    return false;
-  }
-
-  function isAndroidDevice() {
-    return /Android/i.test(navigator.userAgent || '');
-  }
-
-  function buildMapUrl(coord, label) {
+  function buildMapUrl(coord) {
     const la = Number(coord.lat).toFixed(6).replace(/\.?0+$/, '');
     const lo = Number(coord.lng).toFixed(6).replace(/\.?0+$/, '');
-    const coords = la + ',' + lo;
-    if (isAndroidDevice()) {
-      const cleanLabel = String(label || '').trim();
-      const q = cleanLabel ? (coords + '(' + encodeURIComponent(cleanLabel) + ')') : coords;
-      return 'geo:' + coords + '?q=' + q;
-    }
-    if (isIOSDevice()) {
-      return 'https://maps.apple.com/?ll=' + coords + '&q=' + coords;
-    }
-    return 'https://www.google.com/maps/search/?api=1&query=' + coords;
+    return 'https://www.google.com/maps/search/?api=1&query=' + la + ',' + lo;
   }
 
   function renderStopNameHtml(seq, name, coord) {
     const displayText = String(seq) + '. ' + String(name || '未知車站');
     if (!coord) return esc(displayText);
-    const href = buildMapUrl(coord, name);
-    const targetAttrs = href.startsWith('geo:') ? '' : ' target="_blank" rel="noopener noreferrer"';
-    return '<a class="stop-map-link" href="' + esc(href) + '"' + targetAttrs + ' title="在地圖檢視車站位置">' +
+    const href = buildMapUrl(coord);
+    return '<a class="stop-map-link" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="在 Google Maps 檢視車站位置">' +
       esc(displayText) + '<span class="stop-map-pin" aria-hidden="true">📍</span></a>';
   }
 
